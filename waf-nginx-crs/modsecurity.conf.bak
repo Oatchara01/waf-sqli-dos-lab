@@ -1,0 +1,13 @@
+SecRuleEngine On
+SecRequestBodyAccess On
+SecResponseBodyAccess Off
+
+SecAuditEngine On
+SecAuditLog /var/log/modsecurity/modsecurity_audit.log
+SecAuditLogParts ABCEFHJKZ
+SecAuditLogType Serial
+
+SecRule ARGS "@rx \b(select|union|insert|update|delete)\b" \
+  "id:900001,phase:2,deny,log,msg:'Simple SQLi pattern blocked (demo rule)'"
+
+Include /etc/owasp-crs/*.conf

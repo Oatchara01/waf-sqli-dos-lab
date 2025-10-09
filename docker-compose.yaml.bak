@@ -1,0 +1,25 @@
+cat > docker-compose.yaml <<'YAML'
+version: '3.8'
+services:
+  waf:
+    build: ./waf-nginx-crs
+    container_name: waf-nginx-crs
+    ports:
+      - "8080:80"     # เปิดให้เข้าผ่าน http://localhost:8080
+    depends_on:
+      - web
+    networks:
+      - demo-net
+
+  web:
+    build: ./web-server
+    container_name: web-server
+    expose:
+      - "80"
+    networks:
+      - demo-net
+
+networks:
+  demo-net:
+    driver: bridge
+YAML

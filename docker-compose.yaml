@@ -1,0 +1,24 @@
+name: example-project
+services:
+  web:
+    build: ./web-server
+    container_name: web-server
+    expose:
+      - "80"
+    networks:
+      - demo-net
+
+  waf:
+    build: ./waf-nginx-crs
+    container_name: waf-nginx-crs
+    ports:
+      - "8080:80"
+    depends_on:
+      web:
+        condition: service_started
+    networks:
+      - demo-net
+
+networks:
+  demo-net:
+    driver: bridge
