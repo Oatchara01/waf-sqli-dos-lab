@@ -1,0 +1,32 @@
+load_module /usr/lib/nginx/modules/ngx_http_modsecurity_module.so;
+user www-data;
+worker_processes auto;
+pid /run/nginx.pid;
+
+events { worker_connections 1024; }
+
+http {
+    include       mime.types;
+    default_type  text/html;
+    sendfile on;
+    keepalive_timeout 65;
+
+    # เปิด ModSecurity และชี้ไฟล์หลัก
+    modsecurity on;
+    modsecurity_rules_file /etc/modsecurity/modsecurity.conf;
+
+    server {
+        listen 80;
+        server_name _;
+
+        root /usr/share/nginx/html;
+        error_page 403 /403.html;
+        location = /403.html { internal; }
+
+        location / {
+            proxy_pass http://web:80;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+        }
+    }
+}

@@ -1,0 +1,43 @@
+version: '3.8'
+services:
+  waf:
+    build: ./waf-nginx-crs            # หรือเปลี่ยนเป็น image ที่มี ModSecurity-ready
+    container_name: waf
+    ports:
+      - "8080:80"                    # Host -> WAF
+    depends_on:
+      - web-backend
+    volumes:
+      - ./waf-nginx-crs/modsecurity.conf:/etc/nginx/modsecurity.conf:ro
+      - ./waf-nginx-crs/owasp-crs:/etc/nginx/owasp-crs:ro
+      - ./waf-logs:/var/log/modsec   # เก็บ audit/debug logs บนโฮสต์
+    networks:
+      - webnet
+
+    web-backend:
+    build: ./web-server
+    container_name: web-backend
+    expose:
+      - "80"
+    networks:
+      webnet:
+        aliases:
+          - web
+
+
+  movie-db:
+    image: mysql:5.7
+    container_name: movie-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: moviedb
+      MYSQL_USER: movie
+      MYSQL_PASSWORD: moviepass
+    volumes:
+      - ./web-server/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - webnet
+
+networks:
+  webnet:
+    driver: bridge

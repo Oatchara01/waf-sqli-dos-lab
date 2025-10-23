@@ -1,25 +1,44 @@
-cat > docker-compose.yaml <<'YAML'
 version: '3.8'
 services:
   waf:
     build: ./waf-nginx-crs
-    container_name: waf-nginx-crs
+    container_name: waf
     ports:
-      - "8080:80"     # เปิดให้เข้าผ่าน http://localhost:8080
+      - "8080:80"
     depends_on:
       - web
+    volumes:
+      - ./waf-nginx-crs/modsecurity.conf:/etc/nginx/modsecurity.conf:ro
+      - ./waf-nginx-crs/owasp-crs:/etc/nginx/owasp-crs:ro
+      - ./waf-logs:/var/log/modsec
     networks:
-      - demo-net
+      - webnet
 
   web:
     build: ./web-server
-    container_name: web-server
+    container_name: web-backend
     expose:
       - "80"
+    volumes:
+      - ./web-server/html:/var/www/html:ro
+    depends_on:
+      - db
     networks:
-      - demo-net
+      - webnet
+
+  db:
+    image: mysql:5.7
+    container_name: movie-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: moviedb
+      MYSQL_USER: movi e
+      MYSQL_PASSWORD: moviedbpass
+    volumes:
+      - ./web-server/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - webnet
 
 networks:
-  demo-net:
+  webnet:
     driver: bridge
-YAML
